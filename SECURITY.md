@@ -101,6 +101,8 @@ Recomenda-se o uso de ferramentas como [`pip-audit`](https://pypi.org/project/pi
 - Habilite o [Django Security Middleware](https://docs.djangoproject.com/en/stable/ref/middleware/#security-middleware)
   (`SecurityMiddleware`)
 - Configure uma **Content Security Policy (CSP)** rigorosa usando [`django-csp`](https://django-csp.readthedocs.io/)
+  (desde a 8.3.1 o tema só busca fora do servidor o Font Awesome, em `cdnjs.cloudflare.com` e com SRI: libere esse
+  host em `style-src` e `font-src`; a fonte Rawline é servida pelos estáticos)
 - Restrinja o acesso ao Django Admin a redes internas ou via VPN
 - Utilize HTTPS em produção e configure `SECURE_HSTS_SECONDS` adequadamente
 - Ative `SECURE_CONTENT_TYPE_NOSNIFF` e `X_FRAME_OPTIONS = 'DENY'` no `settings.py`

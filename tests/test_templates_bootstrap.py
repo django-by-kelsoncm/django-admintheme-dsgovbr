@@ -654,3 +654,36 @@ def test_seletor_de_modo_no_header_e_script_no_head() -> None:
         / "dsgovbr-bootstrapped-componentes.js"
     ).read_text(encoding="utf-8")
     assert '"modo-rotulo", "modo-icone"' in componentes
+
+
+# <link>/<script> que buscam recurso fora do pacote
+RECURSO_EXTERNO = re.compile(
+    r"<(?:link|script)\b[^>]*\b(?:href|src)=\"(?:https?:)?//[^\"]+\"[^>]*>"
+)
+
+
+@pytest.mark.parametrize(
+    "html", _htmls(TEMPLATES), ids=lambda p: p.relative_to(TEMPLATES).as_posix()
+)
+def test_recurso_externo_tem_sri(html: Path) -> None:
+    """Recurso de CDN precisa de integrity e crossorigin (issue #65, OWASP ZAP)."""
+    for tag in RECURSO_EXTERNO.findall(html.read_text(encoding="utf-8")):
+        assert "integrity=" in tag, f"{html.name}: sem integrity: {tag}"
+        assert 'crossorigin="anonymous"' in tag, f"{html.name}: sem crossorigin: {tag}"
+
+
+def test_fonte_rawline_servida_localmente() -> None:
+    """A Rawline vem dos estáticos do pacote, não da CDN do gov.br (issue #65)."""
+    base = (TEMPLATES / "dsgovbr" / "base.html").read_text(encoding="utf-8")
+    assert "cdngovbr-ds.estaleiro.serpro.gov.br" not in base
+    assert "{% static 'vendors/rawline/css/rawline.css' %}" in base
+
+    rawline = PACOTE / "static" / "vendors" / "rawline"
+    assert "SIL Open Font License" in (rawline / "LICENSE").read_text(encoding="utf-8")
+    css = (rawline / "css" / "rawline.css").read_text(encoding="utf-8")
+    fontes = re.findall(r'url\("\.\./font/([^"]+)"\)', css)
+    # 9 pesos (100 a 900), normal e itálico
+    assert len(fontes) == 18
+    for fonte in fontes:
+        assert fonte.endswith(".woff2")
+        assert (rawline / "font" / fonte).is_file(), fonte

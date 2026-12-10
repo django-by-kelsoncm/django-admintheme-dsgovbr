@@ -1,5 +1,16 @@
 # Histórico de Versões
 
+## 8.3.1
+
+### Fonte Rawline servida localmente (issue #65)
+
+- O `base.html` carregava `rawline.css` direto da CDN do gov.br, sem `integrity`; o OWASP ZAP marca isso como
+  "Sub Resource Integrity Attribute Missing" (risco médio). A fonte passa a vir dos estáticos do pacote
+  (`vendors/rawline/`), com a licença SIL OFL 1.1. Um hash SRI não serviria: a CDN pode trocar o arquivo.
+- Só o formato `woff2` foi mantido (suportado por todos os navegadores atuais): 18 arquivos, cerca de 1,5 MB.
+- CSP: a CDN do gov.br sai de `style-src` e `font-src`. O Font Awesome continua no `cdnjs.cloudflare.com`, com SRI.
+- Teste novo: todo `<link>`/`<script>` externo dos templates precisa de `integrity` e `crossorigin="anonymous"`.
+
 ## 8.3.0
 
 ### Ações do FK dentro do dropdown do Select2 (issue #61)
