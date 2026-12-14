@@ -111,7 +111,7 @@ Para o `DSGovBrModelAdmin` com importação/exportação, instale o extra: `pip 
 
 Desde a versão 7.0.0 os templates usam classes do [Bootstrap 5.3](https://getbootstrap.com/docs/5.3/) com o tema
 [dsgovbr-bootstrapped](https://github.com/abrasileirado/dsgovbr-bootstrapped), que dá ao Bootstrap a aparência do
-GOV.BR DS. O CSS e os JS do tema (v3.7.2) e o `bootstrap.bundle.min.js` (5.3.8) vêm no pacote, em `static/vendors/`;
+GOV.BR DS. O CSS e os JS do tema (v3.8.0) e o `bootstrap.bundle.min.js` (5.3.8) vêm no pacote, em `static/vendors/`;
 o JS do GOV.BR DS (`core-init.js`) não é mais carregado.
 
 Desde a 8.0.0 o header, o menu, o rodapé, o cookiebar e a lista do admin são **web components** do
@@ -157,7 +157,10 @@ Desde a 8.1.0 o tema não tem mais JS para ligar os componentes ao Django: a bus
   `DSGOVBR_HEADER["logo"]["link"]` e o título ao `admin:index`.
 - **Lista do admin** (`<dsgovbr-tabela>`): busca, filtros (uma opção por filtro, inclusive os de data com vários
   parâmetros), densidade, barra de selecionados com as ações do admin em lote (POST) e paginação. A ordenação
-  continua nos links do cabeçalho. Importar e Exportar e o "Adicionar" ficam na barra da página. Com `list_editable`
+  continua nos links do cabeçalho. O "Adicionar" fica na barra da
+  página; Importar, Exportar e as demais object tools (`get_object_tool_actions`) ficam no ⋮ da tabela, antes da
+  densidade, como manda a barra de título do GOV.BR DS. Com `object_tools_local = "pagina"` no `ModelAdmin` elas voltam
+  a ser botões na barra da página. O bloco `table_tools` do `change_list.html` permite trocar os itens do ⋮. Com `list_editable`
   aparece o botão "Salvar" abaixo da tabela.
 - **Página inicial e página do app**: os models aparecem em cards (ícone, nome, "Ver lista" e "Adicionar"), agrupados
   por app na página inicial, com as permissões do usuário.
@@ -208,7 +211,7 @@ Desde a 8.1.0 o tema não tem mais JS para ligar os componentes ao Django: a bus
   script, o que funciona com `FORCE_SCRIPT_NAME`.
 - **Menu e permissões**: o menu mostra só os apps e models que o usuário pode ver no admin.
 - **Título da página**: o bloco `title_actions` do `dsgovbr/base.html` põe ações à direita do título, na barra do
-  header (na lista: Importar, Exportar e "Adicionar").
+  header (na lista: "Adicionar").
 - **Cookiebar**: ligue com `DSGOVBR_COOKIEBAR = {"show": True, ...}` (ver acima). A barra aparece até haver escolha; a
   API `window.dsgovbrCookies` e o evento `dsgovbr:cookies` ficam disponíveis. O bloco `cookie_consent` do
   `dsgovbr/base.html` pode ser sobrescrito.

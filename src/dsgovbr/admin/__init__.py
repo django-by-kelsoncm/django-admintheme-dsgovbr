@@ -97,6 +97,9 @@ class DSGovBrChangeList(ChangeList):
 class DSGovBrBaseModelAdmin(ModelAdmin):
     list_filter = []
     object_tool_actions: list[ObjectToolSpec] | None = None
+    # onde ficam as object tools da lista: "tabela" (menu ⋮ da tabela, como na barra de título
+    # do GOV.BR DS) ou "pagina" (botões na barra da página, como até a 8.3)
+    object_tools_local: str = "tabela"
     instance_actions: list[InstanceActionSpec] | None = None
     default_view: str = "preview"
 
@@ -162,9 +165,11 @@ class DSGovBrBaseModelAdmin(ModelAdmin):
         self, request: HttpRequest, extra_context: dict | None = None
     ) -> HttpResponse:
         extra_context = extra_context or {}
-        extra_context["object_tool_actions"] = self.get_valid_object_tools_actions(
-            request
+        # lista (não gerador): o template percorre as ações mais de uma vez
+        extra_context["object_tool_actions"] = list(
+            self.get_valid_object_tools_actions(request)
         )
+        extra_context["object_tools_local"] = self.object_tools_local
         return super().changelist_view(request, extra_context=extra_context)
 
     def redirect_view(
