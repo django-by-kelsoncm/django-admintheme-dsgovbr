@@ -1,5 +1,17 @@
 # Histórico de Versões
 
+## 8.4.0
+
+### Object tools no menu ⋮ da tabela (issue #67)
+
+- **Vendor**: `dsgovbr-bootstrapped` 3.8.0, que entregou abrasileirado/dsgovbr-bootstrapped#98 (filho
+  `<dsgovbr-ferramentas>` do `<dsgovbr-tabela>`, com `<dsgovbr-item>` no ⋮).
+- Importar, Exportar e as object tools do `ModelAdmin` saem da barra da página e vão para o ⋮ da tabela, antes da
+  densidade, como manda a barra de título do GOV.BR DS. O "Adicionar" continua na barra da página.
+- `object_tools_local = "pagina"` no `ModelAdmin` mantém o comportamento anterior (botões na barra da página).
+- O Exportar leva a busca e os filtros da lista; Importar e Exportar ganham ícones.
+- `object_tool_actions` chega ao template como lista (antes, gerador consumido na primeira leitura).
+
 ## 8.3.1
 
 ### Fonte Rawline servida localmente (issue #65)

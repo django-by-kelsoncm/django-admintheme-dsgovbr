@@ -26,13 +26,17 @@
 
 {% block coltype %}{% endblock coltype %}
 
-{# ações da página: ficam na barra do <dsgovbr-header> #}
+{# ações da página: ficam na barra do <dsgovbr-header>. As object tools (Importar, Exportar...)
+   vão para o ⋮ da tabela, como manda a barra de título do GOV.BR DS; com
+   object_tools_local = "pagina" no ModelAdmin elas voltam para cá, como botões. #}
 {% block title_actions %}
   <div class="d-flex flex-wrap align-items-center gap-2">
     {% block object-tools %}
-      {% block object-tools-items %}
-        {% change_list_object_tools %}
-      {% endblock object-tools-items %}
+      {% if object_tools_local == "pagina" %}
+        {% block object-tools-items %}
+          {% change_list_object_tools %}
+        {% endblock object-tools-items %}
+      {% endif %}
     {% endblock object-tools %}
     {% if has_add_permission %}
         {% url cl.opts|admin_urlname:'add' as add_url %}
@@ -85,6 +89,17 @@
                                 {% endfor %}
                             </dsgovbr-filtro>
                         {% endfor %}
+
+                        {% block table_tools %}
+                            {% if object_tools_local != "pagina" and object_tool_actions %}
+                                {# ações utilitárias da tabela no ⋮ (antes da densidade) #}
+                                <dsgovbr-ferramentas>
+                                    {% for action in object_tool_actions %}
+                                        <dsgovbr-item href="{% url action.admin_url_name %}{% if action.handler == 'export' %}{{ cl.get_query_string }}{% endif %}"{% if action.icon %} icone="{{ action.icon }}"{% endif %}>{{ action.label }}</dsgovbr-item>
+                                    {% endfor %}
+                                </dsgovbr-ferramentas>
+                            {% endif %}
+                        {% endblock table_tools %}
 
                         {% if action_form and cl.show_admin_actions %}
                             {% for valor, rotulo in action_form.fields.action.choices %}

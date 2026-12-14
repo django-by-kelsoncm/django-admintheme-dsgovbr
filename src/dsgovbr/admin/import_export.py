@@ -12,6 +12,7 @@ class DSGovBrModelAdmin(ImportExportMixin, ExportActionMixin, DSGovBrBaseModelAd
             ObjectToolSpec(
                 label=_("Import"),
                 handler="import",
+                icon="fas fa-file-import",
                 css_class="import-link",
                 permission=f"{self.opts.app_label}.change_{self.opts.model_name}",
                 admin=self,
@@ -19,6 +20,7 @@ class DSGovBrModelAdmin(ImportExportMixin, ExportActionMixin, DSGovBrBaseModelAd
             ObjectToolSpec(
                 label=_("Export"),
                 handler="export",
+                icon="fas fa-file-export",
                 css_class="export-link",
                 permission=f"{self.opts.app_label}.change_{self.opts.model_name}",
                 admin=self,

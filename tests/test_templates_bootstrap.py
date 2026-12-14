@@ -687,3 +687,45 @@ def test_fonte_rawline_servida_localmente() -> None:
     for fonte in fontes:
         assert fonte.endswith(".woff2")
         assert (rawline / "font" / fonte).is_file(), fonte
+
+
+def test_object_tools_no_menu_da_tabela_ou_na_pagina() -> None:
+    """Issue #67: object tools no ⋮ da tabela (<dsgovbr-ferramentas>); "pagina" mantém os botões."""
+    html = (TEMPLATES / "admin" / "change_list.html").read_text(encoding="utf-8")
+    assert '{% if object_tools_local == "pagina" %}' in html
+    assert '{% if object_tools_local != "pagina" and object_tool_actions %}' in html
+    assert "<dsgovbr-ferramentas>" in html
+    assert '<dsgovbr-item href="{% url action.admin_url_name %}' in html
+    componentes = (
+        PACOTE
+        / "static"
+        / "vendors"
+        / "dsgovbr-bootstrapped"
+        / "dsgovbr-bootstrapped-componentes.js"
+    ).read_text(encoding="utf-8")
+    assert '"dsgovbr-ferramentas"' in componentes
+
+
+def test_changelist_view_passa_object_tools_em_lista_e_o_local() -> None:
+    from unittest import mock
+
+    from django.contrib.admin import ModelAdmin
+    from django.contrib.auth.models import Group
+
+    from dsgovbr.admin import DSGovBrBaseModelAdmin, ObjectToolSpec
+
+    model_admin = DSGovBrBaseModelAdmin(Group, admin.site)
+    acao = ObjectToolSpec(
+        label="X", handler="x", authorize=lambda request: True, admin=model_admin
+    )
+    model_admin.get_object_tool_actions = lambda request: [acao]
+    with mock.patch.object(ModelAdmin, "changelist_view", return_value="ok") as pai:
+        assert model_admin.changelist_view(SimpleNamespace()) == "ok"
+    contexto = pai.call_args.kwargs["extra_context"]
+    assert contexto["object_tool_actions"] == [acao]
+    assert contexto["object_tools_local"] == "tabela"
+
+    model_admin.object_tools_local = "pagina"
+    with mock.patch.object(ModelAdmin, "changelist_view", return_value="ok") as pai:
+        model_admin.changelist_view(SimpleNamespace())
+    assert pai.call_args.kwargs["extra_context"]["object_tools_local"] == "pagina"
